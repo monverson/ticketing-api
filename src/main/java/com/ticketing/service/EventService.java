@@ -58,7 +58,6 @@ public class EventService {
         try {
             events.saveAndFlush(event);
         } catch (DataIntegrityViolationException e) {
-            // a reservation came in after we read reserved_seats, the check constraint on the table caught it
             throw new ApiException(ErrorCode.CAPACITY_BELOW_RESERVED);
         }
 
@@ -84,14 +83,12 @@ public class EventService {
     @Transactional(readOnly = true)
     public Event get(UUID id, CurrentUser user) {
         Event event = findEvent(id);
-        // somebody else's draft: answer as if it wasn't there
         if (!event.isPublished() && !isOwnerOrAdmin(event, user)) {
             throw new ApiException(ErrorCode.EVENT_NOT_FOUND);
         }
         return event;
     }
 
-    // Published events plus the caller's own drafts. Admins see everything.
     @Transactional(readOnly = true)
     public List<Event> list(UUID ownerId, CurrentUser user, Pageable pageable) {
         if (ownerId == null) {

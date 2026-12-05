@@ -37,7 +37,6 @@ public class IdempotencyService {
         this.ttl = ttl;
     }
 
-    /** The response saved for this key, if the same request was already processed. */
     @Transactional
     public Optional<ReservationResponse> findResponse(UUID userId, String key, String requestHash) {
         IdempotencyKey existing = keys.findByUserIdAndEndpointAndKey(userId, RESERVE_ENDPOINT, key).orElse(null);
@@ -54,9 +53,6 @@ public class IdempotencyService {
         return Optional.of(jsonMapper.readValue(existing.getResponseBody(), ReservationResponse.class));
     }
 
-    // start() and complete() are called from ReservationService.reserve and run in its transaction.
-    // The insert is flushed right away: if another request with the same key is in flight, the
-    // unique constraint (user_id, endpoint, idem_key) makes this one fail before any seat is taken.
     public IdempotencyKey start(UUID userId, String key, String requestHash) {
         return keys.saveAndFlush(new IdempotencyKey(userId, RESERVE_ENDPOINT, key, requestHash, ttl.toSeconds()));
     }

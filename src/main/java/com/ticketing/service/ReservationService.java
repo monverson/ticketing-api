@@ -33,12 +33,8 @@ public class ReservationService {
         this.auditService = auditService;
     }
 
-    // Everything here is one transaction: the idempotency key, the seat counter, the reservation
-    // and the audit row are committed together or not at all.
     public Reservation reserve(UUID eventId, int seats, String idempotencyKey, String requestHash, CurrentUser user) {
         IdempotencyKey key = idempotencyService.start(user.id(), idempotencyKey, requestHash);
-
-        // drafts can't be booked, and we don't tell the caller that they exist
         Event event = events.findById(eventId)
                 .filter(Event::isPublished)
                 .orElseThrow(() -> new ApiException(ErrorCode.EVENT_NOT_FOUND));
@@ -104,7 +100,6 @@ public class ReservationService {
                 .orElseThrow(() -> new ApiException(ErrorCode.RESERVATION_NOT_FOUND));
     }
 
-    // the customer who made the reservation, the organizer of the event, or an admin
     private void checkAccess(Reservation reservation, Event event, CurrentUser user) {
         boolean allowed = user.admin()
                 || reservation.getUserId().equals(user.id())

@@ -28,9 +28,9 @@ public class RateLimitInterceptor implements HandlerInterceptor {
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) {
         Principal user = request.getUserPrincipal();
         String key = user != null ? user.getName() : request.getRemoteAddr();
-
         Bucket bucket = buckets.computeIfAbsent(key, k -> Bucket.builder()
-                .addLimit(limit -> limit.capacity(requestsPerMinute).refillGreedy(requestsPerMinute, Duration.ofMinutes(1)))
+                .addLimit(limit ->
+                        limit.capacity(requestsPerMinute).refillGreedy(requestsPerMinute, Duration.ofMinutes(1)))
                 .build());
 
         ConsumptionProbe probe = bucket.tryConsumeAndReturnRemaining(1);

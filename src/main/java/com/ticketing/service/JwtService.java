@@ -31,7 +31,6 @@ public class JwtService {
                       @Value("${app.jwt.access-ttl}") Duration accessTtl,
                       @Value("${app.jwt.refresh-ttl}") Duration refreshTtl) {
         this.encoder = encoder;
-        // the decoder bean in SecurityConfig only accepts access tokens, so refresh tokens get their own
         this.refreshDecoder = NimbusJwtDecoder.withSecretKey(jwtKey).macAlgorithm(MacAlgorithm.HS256).build();
         this.accessTtl = accessTtl;
         this.refreshTtl = refreshTtl;
@@ -51,7 +50,6 @@ public class JwtService {
         return encode(claims(user, refreshTtl).claim(TYPE_CLAIM, REFRESH).build());
     }
 
-    /** Returns the user id the refresh token belongs to. */
     public UUID parseRefreshToken(String token) {
         try {
             Jwt jwt = refreshDecoder.decode(token);
@@ -59,7 +57,6 @@ public class JwtService {
                 return UUID.fromString(jwt.getSubject());
             }
         } catch (JwtException | IllegalArgumentException e) {
-            // expired, bad signature, not a JWT at all... the answer is the same
         }
         throw new ApiException(ErrorCode.INVALID_REFRESH_TOKEN);
     }

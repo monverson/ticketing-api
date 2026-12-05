@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import com.ticketing.IntegrationTest;
 import com.ticketing.exception.ErrorCode;
 import java.util.UUID;
+import java.util.stream.IntStream;
+
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -20,9 +22,8 @@ class RateLimitTest extends IntegrationTest {
 
     @Test
     void loginIsLimitedPerIpAddress() {
-        for (int i = 0; i < 5; i++) {
-            assertThat(status(failedLogin("10.0.0.7"))).isEqualTo(401);
-        }
+        IntStream.range(0, 5).forEachOrdered(i ->
+                assertThat(status(failedLogin("10.0.0.7"))).isEqualTo(401));
 
         MvcTestResult limited = failedLogin("10.0.0.7");
 

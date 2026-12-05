@@ -74,7 +74,6 @@ class ReservationControllerTest extends IntegrationTest {
         assertThat(status(second)).isEqualTo(201);
         assertThat(second.getResponse().getHeader("Idempotent-Replayed")).isEqualTo("true");
         assertThat(body(second)).isEqualTo(body(first));
-        // the seats were only taken once
         assertThat(remainingSeats(eventId)).isEqualTo(8);
     }
 
@@ -111,7 +110,6 @@ class ReservationControllerTest extends IntegrationTest {
 
         assertError(reserve(customer2, eventId, "too-late", 1), ErrorCode.NOT_ENOUGH_SEATS);
 
-        // nothing was stored for the failed request, so once seats are free the same key works
         post("/api/reservations/" + reservationId + "/cancel", customer1, null);
         assertThat(status(reserve(customer2, eventId, "too-late", 1))).isEqualTo(201);
     }
@@ -144,7 +142,6 @@ class ReservationControllerTest extends IntegrationTest {
 
         assertThat(status(confirmed)).isEqualTo(200);
         assertThat(body(confirmed).get("status").asString()).isEqualTo("CONFIRMED");
-        // doing it again changes nothing
         assertThat(status(post(uri, customer, null))).isEqualTo(200);
         assertThat(remainingSeats(eventId)).isEqualTo(8);
     }
@@ -188,7 +185,6 @@ class ReservationControllerTest extends IntegrationTest {
         return body(result).get("id").asString();
     }
 
-    // the API doesn't allow creating an event in the past, so this one goes straight into the table
     private UUID startedEvent() {
         Event event = new Event();
         event.setOwnerId(users.findByEmail(ORGANIZER_1).orElseThrow().getId());

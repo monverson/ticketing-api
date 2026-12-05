@@ -4,5 +4,4 @@ services:
     ports:
       - "8080:8080"
     environment:
-      # falls back to the same local-only default as application.yml
       APP_JWT_SECRET: ${APP_JWT_SECRET:-local-dev-only-secret-0123456789-abcdefghij}

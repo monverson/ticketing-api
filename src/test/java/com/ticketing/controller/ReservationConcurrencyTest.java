@@ -25,10 +25,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpMethod;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 
-/**
- * Many threads hitting the API at the same moment. Not @Transactional: every request has to
- * commit on its own, otherwise there would be nothing to race on.
- */
 class ReservationConcurrencyTest extends IntegrationTest {
 
     @Autowired
@@ -62,7 +58,6 @@ class ReservationConcurrencyTest extends IntegrationTest {
 
         List<MvcTestResult> results = runTogether(12, i -> reserve(customer, eventId, "parallel-key", 2));
 
-        // a caller either gets the reservation or is told that the first request is still running
         Set<String> reservationIds = new HashSet<>();
         for (MvcTestResult result : results) {
             if (status(result) == 201) {
@@ -95,7 +90,6 @@ class ReservationConcurrencyTest extends IntegrationTest {
         String customer = tokenFor(CUSTOMER_1);
         String organizer = tokenFor(ORGANIZER_1);
 
-        // 19 customers take one seat each while the organizer tries to shrink the event to 5 seats
         runTogether(20, i -> i == 0
                 ? send(HttpMethod.PUT, "/api/events/" + eventId, organizer, eventJson("Smaller", 5))
                 : reserve(customer, eventId, "shrink-" + i, 1));
@@ -105,7 +99,6 @@ class ReservationConcurrencyTest extends IntegrationTest {
         assertThat(activeSeats(eventId)).isEqualTo(event.getReservedSeats());
     }
 
-    /** Starts all tasks at the same moment and waits for them to finish. */
     private List<MvcTestResult> runTogether(int threads, IntFunction<MvcTestResult> task) throws Exception {
         ExecutorService pool = Executors.newFixedThreadPool(threads);
         CountDownLatch start = new CountDownLatch(1);

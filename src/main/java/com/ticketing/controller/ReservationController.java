@@ -46,7 +46,6 @@ public class ReservationController {
             throw new ApiException(ErrorCode.VALIDATION_FAILED, "Idempotency-Key must be between 1 and 128 characters");
         }
         CurrentUser user = CurrentUser.from(jwt);
-        // the event id is part of the hash, so the same key on another event counts as a different request
         String requestHash = IdempotencyService.sha256(eventId + ":" + request.seats());
 
         Optional<ReservationResponse> stored = idempotencyService.findResponse(user.id(), idempotencyKey, requestHash);
@@ -59,7 +58,6 @@ public class ReservationController {
                     eventId, request.seats(), idempotencyKey, requestHash, user);
             return created(ReservationResponse.from(reservation), false);
         } catch (DataIntegrityViolationException e) {
-            // the same key arrived twice at the same time and the other request won
             ReservationResponse first = idempotencyService.findResponse(user.id(), idempotencyKey, requestHash)
                     .orElseThrow(() -> new ApiException(ErrorCode.IDEMPOTENCY_KEY_IN_PROGRESS));
             return created(first, true);

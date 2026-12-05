@@ -1,0 +1,32 @@
+spring:
+  application:
+    name: ticketing-api
+  datasource:
+    url: jdbc:h2:mem:ticketing;DB_CLOSE_DELAY=-1;LOCK_TIMEOUT=10000
+    username: sa
+    password:
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+
+app:
+  jwt:
+    secret: ${APP_JWT_SECRET:local-dev-only-secret-0123456789-abcdefghij}
+    access-ttl: 15m
+    refresh-ttl: 7d
+  rate-limit:
+    enabled: true
+    auth-per-minute: 30
+    reservations-per-minute: 60
+  idempotency:
+    ttl: 24h
+
+springdoc:
+  default-produces-media-type: application/json

@@ -15,7 +15,6 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 
-
 public class RateLimitInterceptor implements HandlerInterceptor {
 
     private final int requestsPerMinute;

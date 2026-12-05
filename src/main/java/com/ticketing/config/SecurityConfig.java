@@ -57,7 +57,6 @@ public class SecurityConfig {
                         .requestMatchers(PUT, "/api/events/*").hasAnyRole("ORGANIZER", "ADMIN")
                         .requestMatchers(POST, "/api/events/*/reservations").hasAnyRole("CUSTOMER", "ADMIN")
 
-                        // the rest only needs a valid token. Who owns what is checked in the services.
                         .anyRequest().authenticated())
                 .oauth2ResourceServer(oauth2 -> oauth2
                         .bearerTokenResolver(bearerTokenResolver())
